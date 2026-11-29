@@ -1,0 +1,6 @@
+# CodeRabbit settings for this comparison branch only (not for upstream).
+# yaml-language-server: $schema=https://www.coderabbit.ai/integrations/schema.v2.json
+reviews:
+  profile: assertive
+  path_filters:
+    - "!.coderabbit.yaml"
