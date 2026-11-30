@@ -10,19 +10,22 @@ Written to answer "this player gets credited kills but never a gem".
 
 | Line | When |
 |---|---|
-| `GEM ELIGIBLE <player> ... -> <gem>#<guid> earner=<guid> tier=<n>` | a gem landed in the player's corpse (one line per gem, with every check's value) |
+| `GEM ELIGIBLE <player> ... -> <gem>#<guid> earner=<guid> tier=<n>` | a roll left gems in the player's corpse (one line per such roll, with every check's value) |
 | `BLOCKED (<reason>) <player> ...` | a check stopped the roll; the first 3 of each reason in full, then only counted |
 | `OPEN <player> corpse=... gems=[...]` | the player opens their own corpse and it holds a gem; `MISSING` if a gem made there is gone |
-| `PICKUP` / `USE` | the player picks up or uses a school gem |
+| `PICKUP` / `USE` | the player takes a school gem from a corpse (crumbled or not; the pickup can still fail after, e.g. a full pack), or uses one |
 | `GONE ...` | a gem the player earned is destroyed (with the calling methods), or a corpse is destroyed with the gem inside |
 | `PATCHES on <method>: <owners>` | once at start: every Harmony patch on the gem path, by owner (another mod on the same path) |
-| `SUMMARY <player>: credited kills=… rolls reached=… eligible=… expected gems=… gems made=… blocked: … never reached the roll: …` | every `SummaryMinutes` |
+| `SUMMARY <player>: credited kills=… T11+ corpses rolled=… eligible=… expected gems=… gems made=… opens=… blocked: … never reached the roll: …` | every `SummaryMinutes`; all running totals |
 
 An eligible roll that misses logs nothing; it is only counted (and its chance added to `expected gems`).
 
-Reasons in `BLOCKED` follow `SchoolGems.AddToCorpse`'s own order: no corpse, corpse owner is not him, gems off at this
-tier, no tier row / 0 points, kill pays no XP/lum, logging out / mule / olthoi, aug move pending, own tier != kill tier,
-chance 0 (weekly band), no school in range.
+Reasons in `BLOCKED` follow `SchoolGems.AddToCorpse`'s own order: no corpse, corpse has no KillerId, gems off at this
+tier, no tier row / 0 points, kill pays no XP/lum, corpse owner offline, corpse owner is another player, logging out /
+mule / olthoi, aug move pending, own tier != kill tier, chance 0 (weekly band), no school in range.
+
+`credited kills` in the summary are kills `TriuneEarning.OnCreatureKilled` took for the player (its death-side checks
+passed); its own-tier check runs later, on the player's thread.
 
 ## Build
 

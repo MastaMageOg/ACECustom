@@ -1,7 +1,7 @@
 {
   "Name": "GemTrace",
   "Author": "ILT staff",
-  "Description": "Read-only diagnostic: logs each school gem roll, corpse open, pickup, use and corpse rot for the characters named in Settings.json. Changes nothing.",
+  "Description": "Read-only diagnostic: for the characters named in Settings.json, logs school gems made in their corpses, blocked gem rolls, corpse opens holding a gem, gem pickups from corpses, uses, destroyed gems and a periodic summary. Changes nothing.",
   "Version": "1.0.0",
   "Enabled": true,
   "HotReload": false,
