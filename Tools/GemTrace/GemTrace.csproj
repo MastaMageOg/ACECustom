@@ -1,0 +1,69 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- GemTrace: a read-only diagnostic mod. It patches nothing that changes a result; every hook reads state and logs.
+	     Build against the server build it will run on: -p:AceBin=<that server's ACE.Server bin folder>. -->
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<AssemblyName>GemTrace</AssemblyName>
+		<RootNamespace>GemTrace</RootNamespace>
+		<NoWarn>0436;1073;8509</NoWarn>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<OutputPath>bin\$(Configuration)\</OutputPath>
+		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+		<AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+		<CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+		<GenerateDependencyFile>false</GenerateDependencyFile>
+		<PlatformTarget>x64</PlatformTarget>
+		<AceBin Condition="'$(AceBin)'==''">..\..\Source\ACE.Server\bin\$(Configuration)\net10.0</AceBin>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(Configuration)' == 'Release'">
+		<DebugType>none</DebugType>
+		<DebugSymbols>false</DebugSymbols>
+		<Deterministic>true</Deterministic>
+		<PathMap>$(MSBuildProjectDirectory)=.</PathMap>
+	</PropertyGroup>
+
+	<PropertyGroup>
+		<PublicizerClearCacheOnClean>true</PublicizerClearCacheOnClean>
+	</PropertyGroup>
+	<ItemGroup>
+		<Publicize Include="ACE.Server" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="ACEmulator.ACE.Shared" Version="1.0.9" />
+		<PackageReference Include="Krafs.Publicizer" Version="2.3.0">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+		<PackageReference Include="Lib.Harmony" Version="2.4.2" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Reference Include="ACE.Common"><HintPath>$(AceBin)\ACE.Common.dll</HintPath><Private>False</Private></Reference>
+		<Reference Include="ACE.Database"><HintPath>$(AceBin)\ACE.Database.dll</HintPath><Private>False</Private></Reference>
+		<Reference Include="ACE.Entity"><HintPath>$(AceBin)\ACE.Entity.dll</HintPath><Private>False</Private></Reference>
+		<Reference Include="ACE.Server"><HintPath>$(AceBin)\ACE.Server.dll</HintPath><Private>False</Private></Reference>
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Update="Meta.json"><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></None>
+		<None Update="Settings.json"><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></None>
+	</ItemGroup>
+
+	<!-- Assemblies the server already has -->
+	<Target Name="CleanupFiles" AfterTargets="PostBuildEvent">
+		<ItemGroup>
+			<FilesToDelete Include="$(OutDir)0Harmony.dll" />
+			<FilesToDelete Include="$(OutDir)Humanizer.dll" />
+			<FilesToDelete Include="$(OutDir)ACE.*.dll" Exclude="$(OutDir)ACE.Shared.dll" />
+			<FilesToDelete Include="$(OutDir)Microsoft.*.dll" />
+			<FilesToDelete Include="$(OutDir)Mono.*.dll" />
+			<FilesToDelete Include="$(OutDir)MonoMod.*.dll" />
+			<FilesToDelete Include="$(OutDir)System.*.dll" Exclude="$(OutDir)System.Text.*.dll" />
+		</ItemGroup>
+		<Delete Files="@(FilesToDelete)" />
+	</Target>
+</Project>
